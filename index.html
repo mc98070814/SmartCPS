@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1">
+    <title>Smart CPS Lab.</title>
+
+    <!-- Loading third party fonts -->
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,700|" rel="stylesheet" type="text/css">
+    <link href="fonts/font-awesome.min.css" rel="stylesheet" type="text/css">
+
+    <!-- Loading main css file -->
+    <link rel="stylesheet" href="style.css">
+    <link rel='stylesheet' href='css/flipping_gallery.css'>
+
+    <!--[if lt IE 9]>
+    <script src="js/ie-support/html5.js"></script>
+    <script src="js/ie-support/respond.js"></script>
+    <![endif]-->
+    <style>
+        :root {
+            --user-info-font-size: 14px; /* 기본 글씨 크기 */
+        }
+        .gallery a img {
+            width: 300px; /* 이미지의 너비 조정 */
+            height: 200px; /* 이미지의 높이 고정 */
+            margin: 5px;
+        }
+        .entry-title {
+            font-size: 24px;
+            margin-top: 10px;
+        }
+        .date {
+            font-size: 14px;
+            color: black;
+        }
+        .header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .branding {
+            display: flex;
+            align-items: center;
+        }
+
+        #user-info {
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+            margin-left: auto; /* 오른쪽에 배치 */
+        }
+
+        #logout-button {
+            padding: 5px 10px;
+            font-size: 15px;
+            margin-left: 10px;
+        }
+        .editable .edit-form {
+            display: none;
+            position: relative;
+            width: 100%;
+            height: 70px;
+            background: white;
+            border: 1px solid #ccc;
+            padding: 10px;
+            z-index: 1000; /* textarea가 다른 요소 위에 표시되도록 설정 */
+            resize: none;
+            margin-top: -10px; /* textarea의 위치를 약간 올리기 위해 사용 */
+        }
+
+        .editable .display-content {
+            display: block;
+        }
+
+        .editable.editing .display-content {
+            display: none;
+        }
+
+        .editable.editing .edit-form {
+            display: block;
+        }
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .slide-title {
+            color: white;
+        }
+
+        /* 슬라이드 이미지 반응형 */
+        .hero li {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 비율 */
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* 미디어 쿼리 */
+        @media (max-width: 768px) {
+            .gallery a img {
+                width: 100%; /* 작은 화면에서는 이미지의 너비를 전체에 맞춤 */
+            }
+        }
+
+        .dropdown-menu {
+            display: none;
+        }
+
+        .dropdown-menu.open {
+            display: block;
+        }
+
+        .latest-news {
+            display: flex;
+            align-items: flex-start; /* 이미지와 제목을 세로 중앙 정렬 */
+            gap: 20px; /* 이미지와 제목 사이의 간격 */
+        }
+        .latest-news-image {
+            width: 800px; /* 원하는 너비로 설정 */
+            height: calc(400px * 3 / 4); /* 4:3 비율 */
+            background-color: #f0f0f0; /* 비율에 맞지 않는 부분의 배경색 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            margin-top: 50px;
+        }
+
+        .latest-news-image img {
+            height: 100%; /* 높이를 맞춤 */
+            width: auto; /* 비율 유지 */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* 가운데 정렬 */
+        }
+
+        .video-wrapper {
+            display: flex;
+            justify-content: center; /* 중앙 정렬 */
+            align-items: center;
+            gap: 50px; /* 두 비디오 사이 간격 */
+        }
+
+        .video-container {
+            width: 600px; /* 각 비디오의 너비 */
+            height: 400px;
+            position: relative;
+            overflow: hidden; /* 넘치는 부분 숨김 */
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+        }
+
+        .background-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* 위아래는 약간 자르고, 옆의 검은 부분 제거 */
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="js/jquery.flipping_gallery.js"></script>
+
+</head>
+
+<body>
+<div class="site-content">
+
+    <!-- navigation bar -->
+    <header class="site-header" data-bg-image="">
+        <div class="container">
+            <div class="header-bar">
+                <div class="branding">
+                    <a href="index.html">
+                        <img src="images/logo5.png" alt="" class="logo">
+                        <div class="logo-type">
+                            <h1 class="site-title">Smart CPS Lab.</h1>
+                            <small class="site-description"></small>
+                        </div>
+                    </a>
+
+                </div>
+                <nav class="main-navigation">
+                    <button class="menu-toggle"><i class="fa fa-bars"></i></button>
+                    <ul class="menu">
+                        <li class="home menu-item"><a href="index.html"><img src="images/home-icon.png" alt="Home"></a></li>
+                        <li class="menu-item dropdown-item">
+                            <a href="about.html">About <span class="fa fa-angle-down"></span></a>
+                            <ul class="dropdown-menu">
+                                <li class="dropdown-menu-item"><a href="about-professor.html">Professor</a></li>
+                                <li class="dropdown-menu-item"><a href="about-members.html">Lab. Members</a></li>
+                                <li class="dropdown-menu-item"><a href="about-members-alumni.html">Alumni</a></li>
+                                <!--<li class="dropdown-menu-item"><a href="about-research.html">Our Research</a></li>-->
+                            </ul>
+                        </li>
+                        <li class="menu-item dropdown-item">
+                            <a href="publication.html">Publication <span class="fa fa-angle-down"></span></a>
+                            <ul class="dropdown-menu">
+                                <li class="dropdown-menu-item"><a href="publication-journal.html">Journals</a></li>
+                                <li class="dropdown-menu-item"><a href="publication-conference.html">Conferences</a></li>
+                                <li class="dropdown-menu-item"><a href="publication-Patent.html">Patents</a></li>
+                                <li class="dropdown-menu-item"><a href="publication-Standard.html">Standards</a></li>
+
+                            </ul>
+                        </li>
+                        <li class="menu-item dropdown-item">
+                            <a href="project.html">Projects <span class="fa fa-angle-down"></span></a>
+                            <ul class="dropdown-menu">
+                                <li class="dropdown-menu-item"><a href="rnd-project.html">National R&D Projects</a></li>
+                                <li class="dropdown-menu-item"><a href="industrial-project.html">Industrial Projects</a></li>
+                            </ul>
+                        </li>
+                        <li class="menu-item dropdown-item">
+                            <a href="activity.html">Activity <span class="fa fa-angle-down"></span></a>
+                            <ul class="dropdown-menu">
+                                <li class="dropdown-menu-item"><a href="activity-awards.html">Awards</a></li>
+                                <!--<li class="dropdown-menu-item"><a href="activity-invited_talk.html">Invited Talks</a></li>-->
+                                <!--<li class="dropdown-menu-item"><a href="activity-gallery.html">Lab. Gallery</a></li>-->
+                            </ul>
+                        </li>
+                        <li class="menu-item"><a href="news.html">News</a></li>
+                        <li class="menu-item"><a href="contact.html">Contact</a></li>
+                    </ul>
+                </nav>
+                <div id="user-info">
+                    <span id="welcome-message"></span>
+                    <button id="logout-button" style="display:none;">Logout</button>
+                </div>
+
+                <div class="mobile-navigation"></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="hero">
+        <ul class="slides">
+            <li data-bg-image="images/2025/청주.jpg" style="background-size: 110%; background-position: 66% 50%;" >
+                <div class="container">
+                    <div class="slide-content">
+                        <h2 class="slide-title" style="color: white">Smart CPS Lab.</h2>
+                        <p style="color: white">Toward AI Transformation of Autonomous Physical Systems</p>
+                    </div>
+                </div>
+            </li>
+            <li data-bg-image="images/Background/든솔이형과교수님.jpg" style="background-size: 125%; background-position: 66% 74%;" >
+                <div class="container">
+                    <div class="slide-content">
+                        <h2 class="slide-title" style="color: white">Smart CPS Lab.</h2>
+                        <p style="color: white">Toward AI Transformation of Autonomous Physical Systems</p>
+                    </div>
+                </div>
+            </li>
+            <li data-bg-image="images/Background/단체사진2.jpg" style="background-size: 120%; background-position: 80% 83%;" >
+                <div class="container">
+                    <div class="slide-content">
+                        <h2 class="slide-title" style="color: white">Smart CPS Lab.</h2>
+                        <p style="color: white">Toward AI Transformation of Autonomous Physical Systems</p>
+                </div>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <main class="main-content">
+        <div class="fullwidth-block">
+            <div class="container">
+                <h6 class="section-title" style="text-indent: -30px; font-weight: bold; color: #B08968;">Research Video</h6>
+                <div class="row">
+                    <div class="video-wrapper">
+                        <div class="video-container">
+                            <video autoplay muted loop class="background-video">
+                                <source src="Video/Homepage_3.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <div class="video-container">
+                            <video autoplay muted loop class="background-video">
+                                <source src="Video/Homepage_1.mp4" type="video/mp4">
+                            </video>
+                        </div>
+
+                    </div>
+
+                </div> <!-- .container -->
+        </div>
+        </div>
+
+        <div class="fullwidth-block" data-bg-color="#edf2f4">
+            <div class="container">
+                <h6 class="section-title" style="text-indent: -30px; font-weight: bold; color: #B08968;">Recent News</h6>
+                <div class="row">
+                    <div class="latest-news">
+                        <div class="latest-news-image">
+                            <img src="images/2025/육군sw컨퍼런스.jpg " alt="">
+                        </div>
+                        <div>
+                            <a href="news-detail42.html"><h2 class="entry-title" data-bg-color="#edf2f4">김원태교수, 포항산업과학연구원(http://rist.re.kr) 초청 세미나 발표 [2025.09.29]</h2></a>
+                            <hr/>
+                            <a href=""><h2 class="entry-title" data-bg-color="#edf2f4" style="font-size: medium;"> 현대차 직원, SmartCPS 연구에 감명받다. [2025.10.23]</h2></a>
+                            <a href=""><h2 class="entry-title" data-bg-color="#edf2f4" style="font-size: medium;"> 김원태 교수, 한국철도공단 중장기 R&D로드맵에 디지털트윈 전문가로서 참여 [2025.09]</h2></a>
+                            <a href=""><h2 class="entry-title" data-bg-color="#edf2f4" style="font-size: medium;"> 김원태 교수, 2025년 육군 SW 개발 컨퍼런스에서 "AI 대전환 시대의 디지털 트윈 기반 국방무기체계 SW 개발 전략" 주제로 발표를 진행 [2025.07.29]</h2></a>
+                            <a href=""><h5 class="entry-title" data-bg-color="#edf2f4" style="font-size: medium;">권진우 박사과정, Applied science에 A Novel Energy Control Digital Twin System with a Resource-Aware Optimal Forecasting Model Selection Scheme, Applied science, 2025. 논문 게재</h5></a>
+                            <a href=""><h5 class="entry-title" data-bg-color="#edf2f4" style="font-size: medium;">안와르 루밥 석사과정, Applied science에 A Deep Reinforcement Learning-Based Concurrency Control of Federated Digital Twin for Software-Defined Manufacturing Systems 논문 게재, Applied science, 2025.</h5></a>
+                            <a href=""><h5 class="entry-title" data-bg-color="#edf2f4" style="font-size: medium;">SmartCPS, 싱가폴에서 개최되는 The 7th International Conference on Materials and Intelligent Manufacturing (ICMIM 2025)에 참석함</h5></a>
+                            <a href=""><h5 class="entry-title" data-bg-color="#edf2f4" style="font-size: medium;">김원태 교수, 권준형 박사과정, ITU-T Study group 21 Working party 4 산하 Q9/21 라포쳐 미팅 참석 및 technical paper "Metaverse Maturity Levels" 기고 [2025.06.18~2025.06.20]</h5></a>
+                        </div>
+                    </div>
+                </div> <!-- .container -->
+            </div>
+        </div>
+        <div class="fullwidth-block">
+            <div class="container">
+                <h6 class="section-title" id="research" style="text-indent: -30px; font-weight: bold; color: #B08968;">Research</h6>
+                <div class="row">
+                    <div class="col-xs-12 col-sm-6 col-md-3">
+                        <div class="wow bounceInUp" data-wow-delay="0.8s">
+                            <div class="team boxed-grey">
+                            <!--<div class="team boxed-grey clickable" onclick="location.href='research_CPS.html'">-->
+                                <div class="inner">
+                                    <div class="avatar"><img src="images/icons/CPS.png" alt="" class="img-responsive img-circle" /></div>
+                                    <h3 class="member-title">Cyber-Physical System</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xs-12 col-sm-6 col-md-3">
+                        <div class="wow bounceInUp" data-wow-delay="1s">
+                            <!-- <div class="team boxed-grey clickable" onclick="location.href=''"> -->
+                            <div class="team boxed-grey">
+                                <div class="inner">
+                                    <div class="avatar"><img src="images/icons/DT.png" alt="" class="img-responsive img-circle" /></div>
+                                    <h3 class="member-title">Digital Twin</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xs-12 col-sm-6 col-md-3">
+                        <div class="wow bounceInUp" data-wow-delay="1s">
+                            <div class="team boxed-grey">
+                                <div class="inner">
+                                    <div class="avatar"><img src="images/icons/AI.png" alt="" class="img-responsive img-circle" /></div>
+                                    <h3 class="member-title">Artificial Intelligence</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xs-12 col-sm-6 col-md-3">
+                        <div class="wow bounceInUp" data-wow-delay="1s">
+                            <div class="team boxed-grey">
+                                <div class="inner">
+                                    <div class="avatar"><img src="images/icons/Metaverse.png" alt="" class="img-responsive img-circle" /></div>
+                                    <h3 class="member-title">Metaverse</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main> <!-- .main-content -->
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="widget">
+                        <div>
+                            <a href="index.html" class="branding" style="float: none; padding: 0;">
+                                <img src="images/logo5.png" alt="" class="logo">
+                                <div class="logo-type">
+                                    <h1 class="site-title">Smart CPS Lab.</h1>
+                                    <small class="site-description"></small>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!--                                <strong>Company name INC</strong>-->
+                        <address>[31253] 충청남도 천안시 동남구 병천면 충절로 1600 (한국기술교육대학교)</address>
+                        <a href="mailto:office@companyname.com"><i class="fa fa-envelope" aria-hidden="true"></i>&nbsp mc980708@koreatech.ac.kr</a> <br>
+                        <a href="index.html"><i class="fa fa-home" aria-hidden="true"></i>&nbsp smartcps.koreatech.ac.kr</a>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="widget">
+                        <h3 class="widget-title">About</h3>
+                        <p>
+                            The KOREATECH Smart Cyber Physical Systems Lab (Smart CPS)
+                        </p>
+                        <!--                                <ul class="arrow-list">-->
+                        <!--                                    <li><a href="#">Accusantium doloremque</a></li> -->
+                        <!--                                    <li><a href="#">Laudantium totam aperiam</a></li>-->
+                        <!--                                    <li><a href="#">Eaque ipsa quae illo inventore</a></li> -->
+                        <!--                                    <li><a href="#">Veritatis et quasi architecto</a></li>-->
+                        <!--                                    <li><a href="#">Vitae dicta sunt explicabo</a></li>-->
+                        <!--                                </ul>-->
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="widget">
+                        <h3 class="widget-title">Explore Our Site</h3>
+                        <ul class="default-list">
+                            <li><a href="#">Home</a></li>
+                            <li><a href="#">About</a></li>
+                            <li><a href="#">Publication</a></li>
+                            <li><a href="#">Projects</a></li>
+                            <li><a href="#">Activity</a></li>
+                            <li><a href="#">News</a></li>
+                            <li><a href="#">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="widget">
+                        <h3 class="widget-title">Follow Us</h3>
+                        <p>Don't forget to keep in touch by following us via social media.</p>
+                        <div class="social-links">
+                            <a href="#"><i class="fa fa-facebook"></i></a>
+                            <a href="#"><i class="fa fa-twitter"></i></a>
+                            <a href="#"><i class="fa fa-google-plus"></i></a>
+                            <a href="#"><i class="fa fa-pinterest"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- .row -->
+
+            <p class="colophon">copyright 2024 Smart CPS - KOREATECH's Smart Cyber Physical Systems Lab. All rights reserved</p>
+        </div> <!-- .container -->
+    </footer>
+</div>
+
+<script src="js/jquery-1.11.1.min.js"></script>
+<script src="js/plugins.js"></script>
+<script src="js/app_orgin.js"></script>
+<script src="js/jquery.flipping_gallery.js"></script>
+
+<script>
+    $(document).ready(function() {
+        // 갤러리 플러그인 초기화 함수
+        function initializeGallery() {
+            $('.gallery').flipping_gallery({
+                direction: "forward",
+                selector: "> a",
+                spacing: 10,
+                showMaximum: 1, // 한 번에 하나의 이미지만 표시되도록 설정
+                enableScroll: false,
+                flipDirection: "bottom",
+                autoplay: false
+            });
+
+            // 고정된 이미지 크기를 설정
+            var height = 400; // 고정된 높이
+            var width = 300; // 고정된 너비
+
+            $('.gallery a img').css({
+                'height': height + 'px',
+                'width': width + 'px'
+            });
+
+            $('.gallery').css('height', height);
+
+            $(window).resize(function() {
+                $('.gallery a img').css({
+                    'height': height + 'px',
+                    'width': width + 'px'
+                });
+
+                $('.gallery').css('height', height);
+            });
+        }
+
+        // 플러그인 초기화 호출
+        initializeGallery();
+
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // 모든 드롭다운 메뉴의 토글 버튼을 가져옵니다.
+        const dropdownItems = document.querySelectorAll('.menu-item.dropdown-item > a');
+
+        dropdownItems.forEach(function (dropdownItem) {
+            let clickedOnce = false;  // 클릭 상태를 확인하는 변수 (각 토글마다 별도로 관리)
+
+            dropdownItem.addEventListener('click', function (e) {
+                const dropdownMenu = this.nextElementSibling; // 다음에 위치한 드롭다운 메뉴
+
+                // 클릭이 한 번 일어난 상태라면 해당 링크로 이동
+                if (clickedOnce) {
+                    window.location.href = this.getAttribute('href');  // href 속성으로 이동
+                } else {
+                    // 첫 번째 클릭일 경우 드롭다운 메뉴를 보여줍니다.
+                    e.preventDefault();  // 기본 클릭 동작을 방지
+                    dropdownMenu.classList.toggle('open');
+                    clickedOnce = true;  // 첫 클릭 후 상태를 true로 변경
+                }
+
+                // 1초 내 다시 클릭하지 않으면 상태를 초기화합니다.
+                setTimeout(function () {
+                    clickedOnce = false;
+                }, 1000);  // 1초 이후 다시 false로 초기화
+            });
+        });
+    });
+
+    $(document).ready(function() {
+        // 갤러리 플러그인 초기화 함수
+        function initializeGallery() {
+            $('.gallery').flipping_gallery({
+                direction: "forward",
+                selector: "> a",
+                spacing: 10,
+                showMaximum: 1, // 한 번에 하나의 이미지만 표시되도록 설정
+                enableScroll: false,
+                flipDirection: "bottom",
+                autoplay: false
+            });
+        }
+
+        // 플러그인 초기화 호출
+        initializeGallery();
+    });
+
+        $(document).ready(function() {
+            // 로그인 상태 확인
+            function checkLogin() {
+                var loggedInAdmin = localStorage.getItem('loggedInAdmin');
+               if (loggedInAdmin) {
+                    var admin = JSON.parse(loggedInAdmin);
+                    var welcomeMessage = 'Welcome, ' + admin.role;
+                    $('#welcome-message').text(welcomeMessage);
+                    $('#logout-button').show();
+
+                    // "guest" 또는 "교수님"이 아니면 edit, save 버튼 숨기기
+                    if (admin.role === 'Guest') {
+                        $('.edit-button, .save-button').hide();
+                  }
+               } else {
+                  // window.location.href = 'login.html'; // 로그인되지 않은 경우 로그인 페이지로 리디렉션
+             }
+            }
+
+            // 페이지 로드 시 로그인 상태 확인
+           //  checkLogin();
+
+        // 저장된 콘텐츠 불러오기
+        loadContent();
+
+        // 로그아웃 기능
+        $('#logout-button').on('click', function() {
+            localStorage.removeItem('loggedInAdmin'); // 로그인 정보 삭제
+            // window.location.href = 'login.html'; // 로그인 페이지로 리디렉션
+        });
+    });
+
+    async function loadContent() {
+        try {
+            const response = await fetch('/api/load-content');
+            if (response.ok) {
+                const data = await response.json();
+                for (const [id, content] of Object.entries(data)) {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        const displayContent = element.querySelector('.display-content');
+                        if (displayContent) {
+                            displayContent.innerText = content;
+                        }
+                    }
+                }
+            } else {
+                console.error('Failed to load content');
+            }
+        } catch (error) {
+            console.error('Error loading content:', error);
+        }
+    }
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Edit content function
+        window.editContent = (id) => {
+            const element = document.getElementById(id);
+            const displayContent = element.querySelector('.display-content');
+            const editButton = element.querySelector('.edit-button');
+            const textArea = element.querySelector('.edit-form');
+            const saveButton = element.querySelector('.save-button');
+
+            // Hide the display content and edit button, show the textarea and save button
+            displayContent.style.display = 'none';
+            editButton.style.display = 'none';
+            textArea.style.display = 'block';
+            saveButton.style.display = 'inline-block';
+
+            // Set the textarea value with the current content
+            textArea.value = displayContent.innerText.trim();
+        };
+
+        // Save content function
+        window.saveContent = async (id) => {
+            const element = document.getElementById(id);
+            const displayContent = element.querySelector('.display-content');
+            const textArea = element.querySelector('.edit-form');
+            const editButton = element.querySelector('.edit-button');
+            const saveButton = element.querySelector('.save-button');
+            const newText = textArea.value.trim(); // Get the updated text
+
+            // Update the content
+            displayContent.innerText = newText;
+
+            // Show the display content and edit button, hide the textarea and save button
+            displayContent.style.display = 'block';
+            editButton.style.display = 'inline-block';
+            textArea.style.display = 'none';
+            saveButton.style.display = 'none';
+
+            // Save the content to the server (Optional)
+            try {
+                const response = await fetch('/api/save-content', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ id, content: newText }),
+                });
+                if (!response.ok) {
+                    console.error('Error saving content');
+                }
+            } catch (error) {
+                console.error('Error saving content:', error);
+            }
+        };
+    });
+</script>
+</body>
+</html>
